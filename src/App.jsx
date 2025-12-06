@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
+import { Route, Routes } from "react-router-dom";
 import Filter from "./components/Filter";
 import MovieList from "./components/MovieList";
+import MovieDetails from "./components/MovieDetails";
 import "./App.css";
 
 const initialMovies = [
@@ -8,19 +10,21 @@ const initialMovies = [
     id: "movie-dune",
     title: "Dune: Part Two",
     description:
-      "Paul Atreides unites with the Fremen people while plotting revenge against the conspirators who destroyed his family.",
+      "Paul Atreides unites with Chani and the Fremen while plotting revenge against the conspirators who destroyed his family, pushing him closer to his destiny as Muad'Dib.",
     posterURL:
       "https://images.unsplash.com/photo-1502134249126-9f3755a50d78?auto=format&fit=crop&w=500&q=80",
     rating: 4.8,
+    trailerURL: "https://www.youtube.com/embed/Way9Dexny3w?rel=0",
   },
   {
     id: "movie-arcane",
     title: "Arcane",
     description:
-      "Sisters Vi and Jinx find themselves on opposing sides of a war between magic and technology in the steam-powered city of Piltover.",
+      "Sisters Vi and Jinx find themselves on opposing sides of a war between magic and technology in Piltover, exposing the deep inequity between Piltover and Zaun.",
     posterURL:
       "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80",
     rating: 4.7,
+    trailerURL: "https://www.youtube.com/embed/4Ps6nV4wiCE?rel=0",
   },
   {
     id: "movie-spiderverse",
@@ -30,6 +34,7 @@ const initialMovies = [
     posterURL:
       "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=500&q=80",
     rating: 4.6,
+    trailerURL: "https://www.youtube.com/embed/shW9i6k8cB0?rel=0",
   },
 ];
 
@@ -42,7 +47,8 @@ function App() {
     title: "",
     description: "",
     posterURL: "",
-    rating: 0,
+    trailerURL: "",
+    rating: 3,
   });
   const [formError, setFormError] = useState("");
 
@@ -77,9 +83,17 @@ function App() {
     const trimmedTitle = newMovie.title.trim();
     const trimmedDescription = newMovie.description.trim();
     const trimmedPoster = newMovie.posterURL.trim();
+    const trimmedTrailer = newMovie.trailerURL.trim();
 
-    if (!trimmedTitle || !trimmedDescription || !trimmedPoster) {
-      setFormError("Please fill in every field before adding a movie.");
+    if (
+      !trimmedTitle ||
+      !trimmedDescription ||
+      !trimmedPoster ||
+      !trimmedTrailer
+    ) {
+      setFormError(
+        "Please fill in every field before adding a movie, including the trailer embed link."
+      );
       return;
     }
 
@@ -89,18 +103,25 @@ function App() {
       title: trimmedTitle,
       description: trimmedDescription,
       posterURL: trimmedPoster,
+      trailerURL: trimmedTrailer,
       rating: ratingValue,
     };
 
     setMovies((current) => [...current, movieToAdd]);
-    setNewMovie({ title: "", description: "", posterURL: "", rating: 3 });
+    setNewMovie({
+      title: "",
+      description: "",
+      posterURL: "",
+      trailerURL: "",
+      rating: 3,
+    });
     setFormError("");
   };
 
-  return (
-    <div className="app-shell">
+  const HomeView = () => (
+    <>
       <header className="app-header">
-        <p className="eyebrow">React Hooks Checkpoint</p>
+        <p className="eyebrow">React Router Checkpoint</p>
         <h1>Favorite Movies & Shows</h1>
         <p>Filter the list, then add your own recommendations.</p>
       </header>
@@ -160,6 +181,19 @@ function App() {
           </label>
 
           <label>
+            Trailer embed URL
+            <input
+              type="url"
+              value={newMovie.trailerURL}
+              onChange={(event) =>
+                handleNewMovieChange("trailerURL", event.target.value)
+              }
+              placeholder="https://www.youtube.com/embed/"
+              required
+            />
+          </label>
+
+          <label>
             Rating (0-5)
             <input
               type="number"
@@ -179,6 +213,19 @@ function App() {
           <button type="submit">Add movie</button>
         </form>
       </section>
+    </>
+  );
+
+  return (
+    <div className="app-shell">
+      <Routes>
+        <Route path="/" element={<HomeView />} />
+        <Route
+          path="/movies/:movieId"
+          element={<MovieDetails movies={movies} />}
+        />
+        <Route path="*" element={<HomeView />} />
+      </Routes>
     </div>
   );
 }
